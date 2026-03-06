@@ -43,3 +43,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Kotlin coroutines - required for Semaphore/Mutex in NetworkPlugin
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+}

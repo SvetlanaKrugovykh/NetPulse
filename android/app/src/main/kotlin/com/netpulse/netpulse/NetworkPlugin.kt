@@ -5,6 +5,10 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -132,9 +136,9 @@ object NetworkPlugin {
         timeoutMs: Int,
         maxParallel: Int
     ): List<Map<String, Any>> {
-        val semaphore = kotlinx.coroutines.sync.Semaphore(maxParallel)
+        val semaphore = Semaphore(maxParallel)
         val results = mutableListOf<Map<String, Any>>()
-        val mutex = kotlinx.coroutines.sync.Mutex()
+        val mutex = Mutex()
 
         coroutineScope {
             val jobs = (1..254).map { i ->
