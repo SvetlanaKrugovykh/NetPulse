@@ -31,8 +31,9 @@ class NetworkScannerService {
 
   /// Scans the /24 subnet derived from [deviceIp].
   ///
-  /// Emits progress via [onProgress] (0.0 → 1.0).
-  /// Returns a list of [Host] objects for all reachable hosts found.
+  /// Pings hosts in parallel batches of [maxParallel] so that [onProgress]
+  /// advances smoothly from 0.0 → 1.0 instead of staying at 0% until the
+  /// single bulk Kotlin call returns.
   Future<List<Host>> scanSubnet({
     required String deviceIp,
     int timeoutMs = AppConstants.scanTimeoutMs,
@@ -42,30 +43,38 @@ class NetworkScannerService {
     final subnet = SubnetUtils.subnetPrefix(deviceIp);
     if (subnet == null) return [];
 
+    final ips = List.generate(254, (i) => '$subnet.${i + 1}');
+    final hosts = <Host>[];
+    int completed = 0;
+    const total = 254;
+
     onProgress?.call(0.0);
 
-    try {
-      final raw = await _channel.invokeListMethod<dynamic>('scanSubnet', {
-        'subnet': subnet,
-        'timeoutMs': timeoutMs,
-        'maxParallel': maxParallel,
-      });
+    // Process addresses in batches so progress updates are visible to the UI.
+    for (int i = 0; i < ips.length; i += maxParallel) {
+      final batch = ips.sublist(i, min(i + maxParallel, ips.length));
 
-      onProgress?.call(1.0);
+      final results = await Future.wait(batch.map((ip) async {
+        try {
+          final raw = await _channel.invokeMapMethod<String, dynamic>('ping', {
+            'host': ip,
+            'timeoutMs': timeoutMs,
+          });
+          if (raw != null && (raw['alive'] as bool? ?? false)) {
+            return Host(id: _generateId(), ip: ip);
+          }
+        } catch (_) {}
+        return null;
+      }));
 
-      if (raw == null) return [];
+      for (final host in results) {
+        if (host != null) hosts.add(host);
+      }
 
-      return raw.map<Host>((item) {
-        final m = Map<String, dynamic>.from(item as Map);
-        return Host(
-          id: _generateId(),
-          ip: m['ip'] as String,
-          hostname: m['hostname'] as String?,
-        );
-      }).toList();
-    } catch (_) {
-      onProgress?.call(1.0);
-      return [];
+      completed += batch.length;
+      onProgress?.call(completed / total);
     }
+
+    return hosts;
   }
 }
