@@ -54,18 +54,20 @@ class NetworkScannerService {
     for (int i = 0; i < ips.length; i += maxParallel) {
       final batch = ips.sublist(i, min(i + maxParallel, ips.length));
 
-      final results = await Future.wait(batch.map((ip) async {
-        try {
-          final raw = await _channel.invokeMapMethod<String, dynamic>('ping', {
-            'host': ip,
-            'timeoutMs': timeoutMs,
-          });
-          if (raw != null && (raw['alive'] as bool? ?? false)) {
-            return Host(id: _generateId(), ip: ip);
-          }
-        } catch (_) {}
-        return null;
-      }));
+      final results = await Future.wait(
+        batch.map((ip) async {
+          try {
+            final raw = await _channel.invokeMapMethod<String, dynamic>(
+              'ping',
+              {'host': ip, 'timeoutMs': timeoutMs},
+            );
+            if (raw != null && (raw['alive'] as bool? ?? false)) {
+              return Host(id: _generateId(), ip: ip);
+            }
+          } catch (_) {}
+          return null;
+        }),
+      );
 
       for (final host in results) {
         if (host != null) hosts.add(host);
