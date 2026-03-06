@@ -60,15 +60,18 @@ class MonitorState extends Equatable {
     Map<String, PingResult>? latestResults,
     bool? isMonitoring,
     bool? isBackgroundEnabled,
-  }) =>
-      MonitorState(
-        hosts: hosts ?? this.hosts,
-        latestResults: latestResults ?? this.latestResults,
-        isMonitoring: isMonitoring ?? this.isMonitoring,
-        isBackgroundEnabled: isBackgroundEnabled ?? this.isBackgroundEnabled,
-      );
+  }) => MonitorState(
+    hosts: hosts ?? this.hosts,
+    latestResults: latestResults ?? this.latestResults,
+    isMonitoring: isMonitoring ?? this.isMonitoring,
+    isBackgroundEnabled: isBackgroundEnabled ?? this.isBackgroundEnabled,
+  );
 
   @override
-  List<Object?> get props =>
-      [hosts, latestResults, isMonitoring, isBackgroundEnabled];
+  List<Object?> get props => [
+    hosts,
+    latestResults,
+    isMonitoring,
+    isBackgroundEnabled,
+  ];
 }

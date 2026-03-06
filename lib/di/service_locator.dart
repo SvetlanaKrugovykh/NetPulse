@@ -22,9 +22,7 @@ void setupDependencies() {
   sl.registerSingleton<DatabaseHelper>(DatabaseHelper.instance);
 
   // ── Repository ───────────────────────────────────────────────────────────
-  sl.registerSingleton<HostRepository>(
-    HostRepositoryImpl(sl()),
-  );
+  sl.registerSingleton<HostRepository>(HostRepositoryImpl(sl()));
 
   // ── Use cases ────────────────────────────────────────────────────────────
   sl.registerFactory(() => AddHostUseCase(sl()));
@@ -39,14 +37,10 @@ void setupDependencies() {
   sl.registerSingleton<BackgroundService>(BackgroundService.instance);
 
   // MonitorService is a singleton because it holds the active Timer.
-  sl.registerSingleton<MonitorService>(
-    MonitorService(sl(), sl()),
-  );
+  sl.registerSingleton<MonitorService>(MonitorService(sl(), sl()));
 
   // ── BloCs ────────────────────────────────────────────────────────────────
   // Registered as factories so each widget tree gets a fresh instance if needed.
   sl.registerFactory<ScannerBloc>(() => ScannerBloc(sl(), sl()));
-  sl.registerFactory<MonitorBloc>(
-    () => MonitorBloc(sl(), sl(), sl(), sl()),
-  );
+  sl.registerFactory<MonitorBloc>(() => MonitorBloc(sl(), sl(), sl(), sl()));
 }

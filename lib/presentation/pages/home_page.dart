@@ -29,9 +29,11 @@ class HomePage extends StatelessWidget {
       body: BlocBuilder<ScannerBloc, ScannerState>(
         builder: (context, state) {
           if (state is ScannerIdle) {
-            return _IdleBody(onScan: () {
-              context.read<ScannerBloc>().add(const ScanStarted());
-            });
+            return _IdleBody(
+              onScan: () {
+                context.read<ScannerBloc>().add(const ScanStarted());
+              },
+            );
           }
           if (state is ScannerScanning) {
             return _ScanningBody(progress: state.progress);
@@ -57,22 +59,24 @@ class _IdleBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.wifi_find, size: 72, color: Colors.white24),
-            const SizedBox(height: 24),
-            const Text('Scan your local network',
-                style: TextStyle(fontSize: 16, color: Colors.white54)),
-            const SizedBox(height: 32),
-            FilledButton.icon(
-              onPressed: onScan,
-              icon: const Icon(Icons.radar),
-              label: const Text('Scan Network'),
-            ),
-          ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.wifi_find, size: 72, color: Colors.white24),
+        const SizedBox(height: 24),
+        const Text(
+          'Scan your local network',
+          style: TextStyle(fontSize: 16, color: Colors.white54),
         ),
-      );
+        const SizedBox(height: 32),
+        FilledButton.icon(
+          onPressed: onScan,
+          icon: const Icon(Icons.radar),
+          label: const Text('Scan Network'),
+        ),
+      ],
+    ),
+  );
 }
 
 // ── Scanning ──────────────────────────────────────────────────────────────
@@ -83,22 +87,22 @@ class _ScanningBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 64,
-              height: 64,
-              child: CircularProgressIndicator(strokeWidth: 3),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Scanning subnet… ${(progress * 100).toStringAsFixed(0)}%',
-              style: const TextStyle(color: Colors.white54),
-            ),
-          ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 64,
+          height: 64,
+          child: CircularProgressIndicator(strokeWidth: 3),
         ),
-      );
+        const SizedBox(height: 20),
+        Text(
+          'Scanning subnet… ${(progress * 100).toStringAsFixed(0)}%',
+          style: const TextStyle(color: Colors.white54),
+        ),
+      ],
+    ),
+  );
 }
 
 // ── Result ────────────────────────────────────────────────────────────────
@@ -111,8 +115,10 @@ class _ResultBody extends StatelessWidget {
   Widget build(BuildContext context) {
     if (hosts.isEmpty) {
       return const Center(
-        child: Text('No hosts found on this network.',
-            style: TextStyle(color: Colors.white54)),
+        child: Text(
+          'No hosts found on this network.',
+          style: TextStyle(color: Colors.white54),
+        ),
       );
     }
     return Column(
@@ -121,9 +127,13 @@ class _ResultBody extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              Text('${hosts.length} hosts found',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+              Text(
+                '${hosts.length} hosts found',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontSize: 13,
+                ),
+              ),
               const Spacer(),
               TextButton.icon(
                 onPressed: () =>
@@ -157,23 +167,23 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton.tonal(
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    style: FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    onPressed: () async {
+      await context.read<ScannerBloc>().addToMonitor(host);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${host.displayName} added to monitor list.'),
+          duration: const Duration(seconds: 2),
         ),
-        onPressed: () async {
-          await context.read<ScannerBloc>().addToMonitor(host);
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('${host.displayName} added to monitor list.'),
-              duration: const Duration(seconds: 2),
-            ),
-          );
-        },
-        child: const Text('Monitor', style: TextStyle(fontSize: 12)),
       );
+    },
+    child: const Text('Monitor', style: TextStyle(fontSize: 12)),
+  );
 }
 
 // ── Error ─────────────────────────────────────────────────────────────────
@@ -184,24 +194,26 @@ class _ErrorBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
-              const SizedBox(height: 16),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 24),
-              OutlinedButton(
-                onPressed: () =>
-                    context.read<ScannerBloc>().add(const ScanStarted()),
-                child: const Text('Retry'),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70),
           ),
-        ),
-      );
+          const SizedBox(height: 24),
+          OutlinedButton(
+            onPressed: () =>
+                context.read<ScannerBloc>().add(const ScanStarted()),
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

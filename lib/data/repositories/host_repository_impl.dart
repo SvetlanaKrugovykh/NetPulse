@@ -67,8 +67,10 @@ class HostRepositoryImpl implements HostRepository {
   }
 
   @override
-  Future<List<PingResult>> getPingHistory(String hostId,
-      {int limit = 100}) async {
+  Future<List<PingResult>> getPingHistory(
+    String hostId, {
+    int limit = 100,
+  }) async {
     final db = await _dbHelper.database;
     final rows = await db.query(
       PingResultModel.tablePings,
@@ -85,7 +87,8 @@ class HostRepositoryImpl implements HostRepository {
     final db = await _dbHelper.database;
     // Delete all rows for this host except the [keepLatest] most recent ones.
     // Uses a subquery to find the cutoff rowid - efficient with the index.
-    await db.rawDelete('''
+    await db.rawDelete(
+      '''
       DELETE FROM ${PingResultModel.tablePings}
       WHERE ${PingResultModel.colHostId} = ?
         AND ${PingResultModel.colId} NOT IN (
@@ -95,6 +98,8 @@ class HostRepositoryImpl implements HostRepository {
           ORDER BY ${PingResultModel.colTimestamp} DESC
           LIMIT ?
         )
-    ''', [hostId, hostId, keepLatest]);
+    ''',
+      [hostId, hostId, keepLatest],
+    );
   }
 }

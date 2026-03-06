@@ -24,10 +24,10 @@ class PingService {
     int timeoutMs = AppConstants.pingTimeoutMs,
   }) async {
     try {
-      final raw = await _channel.invokeMapMethod<String, dynamic>(
-        'ping',
-        {'host': ip, 'timeoutMs': timeoutMs},
-      );
+      final raw = await _channel.invokeMapMethod<String, dynamic>('ping', {
+        'host': ip,
+        'timeoutMs': timeoutMs,
+      });
       if (raw == null) throw PlatformException(code: 'NULL_RESULT');
 
       final alive = raw['alive'] as bool? ?? false;

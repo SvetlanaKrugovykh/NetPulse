@@ -11,6 +11,7 @@ class HostTile extends StatelessWidget {
   final PingResult? latestResult;
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
+
   /// Optional widget shown on the right (overrides the default trailing row).
   final Widget? trailing;
 
@@ -36,9 +37,13 @@ class HostTile extends StatelessWidget {
         ),
         subtitle: Text(
           host.displayName != host.ip ? host.ip : '',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 12,
+          ),
         ),
-        trailing: trailing ??
+        trailing:
+            trailing ??
             (latestResult != null || onRemove != null
                 ? Row(
                     mainAxisSize: MainAxisSize.min,

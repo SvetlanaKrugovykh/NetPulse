@@ -19,7 +19,8 @@ class HostModel extends Host {
   static const colIsMonitored = 'is_monitored';
   static const colAddedAt = 'added_at';
 
-  static const createTableSql = '''
+  static const createTableSql =
+      '''
     CREATE TABLE $tableHosts (
       $colId        TEXT    PRIMARY KEY,
       $colIp        TEXT    NOT NULL,
@@ -30,28 +31,28 @@ class HostModel extends Host {
   ''';
 
   factory HostModel.fromMap(Map<String, dynamic> map) => HostModel(
-        id: map[colId] as String,
-        ip: map[colIp] as String,
-        hostname: map[colHostname] as String?,
-        isMonitored: (map[colIsMonitored] as int) == 1,
-        addedAt: map[colAddedAt] != null
-            ? DateTime.fromMillisecondsSinceEpoch(map[colAddedAt] as int)
-            : null,
-      );
+    id: map[colId] as String,
+    ip: map[colIp] as String,
+    hostname: map[colHostname] as String?,
+    isMonitored: (map[colIsMonitored] as int) == 1,
+    addedAt: map[colAddedAt] != null
+        ? DateTime.fromMillisecondsSinceEpoch(map[colAddedAt] as int)
+        : null,
+  );
 
   Map<String, dynamic> toMap() => {
-        colId: id,
-        colIp: ip,
-        colHostname: hostname,
-        colIsMonitored: isMonitored ? 1 : 0,
-        colAddedAt: addedAt?.millisecondsSinceEpoch,
-      };
+    colId: id,
+    colIp: ip,
+    colHostname: hostname,
+    colIsMonitored: isMonitored ? 1 : 0,
+    colAddedAt: addedAt?.millisecondsSinceEpoch,
+  };
 
   factory HostModel.fromEntity(Host host) => HostModel(
-        id: host.id,
-        ip: host.ip,
-        hostname: host.hostname,
-        isMonitored: host.isMonitored,
-        addedAt: host.addedAt,
-      );
+    id: host.id,
+    ip: host.ip,
+    hostname: host.hostname,
+    isMonitored: host.isMonitored,
+    addedAt: host.addedAt,
+  );
 }

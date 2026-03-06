@@ -38,9 +38,9 @@ class _MonitorPageState extends State<MonitorPage> {
                 const Text('Background', style: TextStyle(fontSize: 13)),
                 Switch(
                   value: state.isBackgroundEnabled,
-                  onChanged: (v) => context
-                      .read<MonitorBloc>()
-                      .add(MonitorBackgroundToggled(enabled: v)),
+                  onChanged: (v) => context.read<MonitorBloc>().add(
+                    MonitorBackgroundToggled(enabled: v),
+                  ),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -55,13 +55,21 @@ class _MonitorPageState extends State<MonitorPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add_circle_outline, size: 56, color: Colors.white24),
+                  Icon(
+                    Icons.add_circle_outline,
+                    size: 56,
+                    color: Colors.white24,
+                  ),
                   SizedBox(height: 16),
-                  Text('No hosts monitored.',
-                      style: TextStyle(color: Colors.white54)),
+                  Text(
+                    'No hosts monitored.',
+                    style: TextStyle(color: Colors.white54),
+                  ),
                   SizedBox(height: 8),
-                  Text('Add hosts from the Scanner screen.',
-                      style: TextStyle(color: Colors.white38, fontSize: 13)),
+                  Text(
+                    'Add hosts from the Scanner screen.',
+                    style: TextStyle(color: Colors.white38, fontSize: 13),
+                  ),
                 ],
               ),
             );
@@ -78,11 +86,10 @@ class _MonitorPageState extends State<MonitorPage> {
                 latestResult: result,
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => HostDetailPage(host: host),
-                  ),
+                  MaterialPageRoute(builder: (_) => HostDetailPage(host: host)),
                 ),
-                onRemove: () => _confirmRemove(context, host.id, host.displayName),
+                onRemove: () =>
+                    _confirmRemove(context, host.id, host.displayName),
               );
             },
           );
@@ -125,14 +132,13 @@ class _MonitorPageState extends State<MonitorPage> {
         content: Text('Remove "$name" from the monitor list?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context
-                  .read<MonitorBloc>()
-                  .add(MonitorHostRemoved(hostId));
+              context.read<MonitorBloc>().add(MonitorHostRemoved(hostId));
             },
             child: const Text('Remove'),
           ),

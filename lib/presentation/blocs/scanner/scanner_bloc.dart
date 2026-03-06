@@ -29,9 +29,11 @@ class ScannerBloc extends Bloc<ScannerEvent, ScannerState> {
     // Request location permission (required for Wi-Fi info on Android 8+).
     final status = await Permission.location.request();
     if (!status.isGranted) {
-      emit(const ScannerFailure(
-        'Location permission is required to read Wi-Fi network information.',
-      ));
+      emit(
+        const ScannerFailure(
+          'Location permission is required to read Wi-Fi network information.',
+        ),
+      );
       return;
     }
 
@@ -39,9 +41,11 @@ class ScannerBloc extends Bloc<ScannerEvent, ScannerState> {
 
     final deviceIp = await _scanner.getDeviceIp();
     if (deviceIp == null || deviceIp.isEmpty) {
-      emit(const ScannerFailure(
-        'Could not determine device IP. Make sure you are connected to Wi-Fi.',
-      ));
+      emit(
+        const ScannerFailure(
+          'Could not determine device IP. Make sure you are connected to Wi-Fi.',
+        ),
+      );
       return;
     }
 
@@ -60,10 +64,7 @@ class ScannerBloc extends Bloc<ScannerEvent, ScannerState> {
     emit(ScannerSuccess(hosts));
   }
 
-  void _onScanCancelled(
-    ScanCancelled event,
-    Emitter<ScannerState> emit,
-  ) {
+  void _onScanCancelled(ScanCancelled event, Emitter<ScannerState> emit) {
     emit(const ScannerIdle());
   }
 

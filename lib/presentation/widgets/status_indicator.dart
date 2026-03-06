@@ -22,16 +22,16 @@ class StatusIndicator extends StatelessWidget {
   }
 
   Color get _color => switch (status) {
-        PingStatus.alive => AppTheme.colorAlive,
-        PingStatus.highLatency => AppTheme.colorHighLatency,
-        PingStatus.unreachable => AppTheme.colorUnreachable,
-      };
+    PingStatus.alive => AppTheme.colorAlive,
+    PingStatus.highLatency => AppTheme.colorHighLatency,
+    PingStatus.unreachable => AppTheme.colorUnreachable,
+  };
 
   String get _label => switch (status) {
-        PingStatus.alive => 'Alive',
-        PingStatus.highLatency => 'High latency',
-        PingStatus.unreachable => 'Unreachable',
-      };
+    PingStatus.alive => 'Alive',
+    PingStatus.highLatency => 'High latency',
+    PingStatus.unreachable => 'Unreachable',
+  };
 }
 
 class _Dot extends StatelessWidget {
@@ -40,12 +40,14 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)],
-        ),
-      );
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6),
+      ],
+    ),
+  );
 }

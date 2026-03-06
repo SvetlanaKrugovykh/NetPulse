@@ -45,14 +45,11 @@ class NetworkScannerService {
     onProgress?.call(0.0);
 
     try {
-      final raw = await _channel.invokeListMethod<dynamic>(
-        'scanSubnet',
-        {
-          'subnet': subnet,
-          'timeoutMs': timeoutMs,
-          'maxParallel': maxParallel,
-        },
-      );
+      final raw = await _channel.invokeListMethod<dynamic>('scanSubnet', {
+        'subnet': subnet,
+        'timeoutMs': timeoutMs,
+        'maxParallel': maxParallel,
+      });
 
       onProgress?.call(1.0);
 

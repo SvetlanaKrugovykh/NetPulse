@@ -84,7 +84,8 @@ class MonitorService with WidgetsBindingObserver {
     final wasBackground = _isBackground;
 
     // Move to background mode when paused/hidden (screen may be off).
-    _isBackground = state == AppLifecycleState.paused ||
+    _isBackground =
+        state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden;
 
@@ -96,8 +97,9 @@ class MonitorService with WidgetsBindingObserver {
 
   // ── Internals ─────────────────────────────────────────────────────────────
 
-  Duration get _currentInterval =>
-      _isBackground ? AppConstants.backgroundInterval : AppConstants.foregroundInterval;
+  Duration get _currentInterval => _isBackground
+      ? AppConstants.backgroundInterval
+      : AppConstants.foregroundInterval;
 
   void _scheduleTimer() {
     _timer?.cancel();
@@ -114,10 +116,9 @@ class MonitorService with WidgetsBindingObserver {
     // Fan-out all pings concurrently.
     // The Kotlin plugin limits actual parallel sockets via its own Semaphore,
     // so flooding here is safe.
-    final futures = _hosts.map((host) => _pingService.ping(
-          hostId: host.id,
-          ip: host.ip,
-        ));
+    final futures = _hosts.map(
+      (host) => _pingService.ping(hostId: host.id, ip: host.ip),
+    );
 
     final results = await Future.wait(futures, eagerError: false);
 

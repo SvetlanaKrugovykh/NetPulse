@@ -4,11 +4,11 @@ import 'package:equatable/equatable.dart';
 enum PingStatus { alive, highLatency, unreachable }
 
 class PingResult extends Equatable {
-  final String hostId;        // FK → Host.id
+  final String hostId; // FK → Host.id
   final String ip;
   final PingStatus status;
-  final int latencyMs;        // 0 when unreachable
-  final String method;        // "icmp" | "tcp:80" | "unreachable"
+  final int latencyMs; // 0 when unreachable
+  final String method; // "icmp" | "tcp:80" | "unreachable"
   final DateTime timestamp;
 
   const PingResult({

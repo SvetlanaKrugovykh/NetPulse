@@ -22,7 +22,8 @@ class PingResultModel extends PingResult {
   static const colMethod = 'method';
   static const colTimestamp = 'timestamp';
 
-  static const createTableSql = '''
+  static const createTableSql =
+      '''
     CREATE TABLE $tablePings (
       $colId        INTEGER PRIMARY KEY AUTOINCREMENT,
       $colHostId    TEXT    NOT NULL,
@@ -39,36 +40,35 @@ class PingResultModel extends PingResult {
       'CREATE INDEX IF NOT EXISTS idx_pings_host_id ON $tablePings ($colHostId, $colTimestamp DESC)';
 
   factory PingResultModel.fromMap(Map<String, dynamic> map) => PingResultModel(
-        hostId: map[colHostId] as String,
-        ip: map[colIp] as String,
-        status: _statusFromString(map[colStatus] as String),
-        latencyMs: map[colLatencyMs] as int,
-        method: map[colMethod] as String,
-        timestamp:
-            DateTime.fromMillisecondsSinceEpoch(map[colTimestamp] as int),
-      );
+    hostId: map[colHostId] as String,
+    ip: map[colIp] as String,
+    status: _statusFromString(map[colStatus] as String),
+    latencyMs: map[colLatencyMs] as int,
+    method: map[colMethod] as String,
+    timestamp: DateTime.fromMillisecondsSinceEpoch(map[colTimestamp] as int),
+  );
 
   Map<String, dynamic> toMap() => {
-        colHostId: hostId,
-        colIp: ip,
-        colStatus: status.name,
-        colLatencyMs: latencyMs,
-        colMethod: method,
-        colTimestamp: timestamp.millisecondsSinceEpoch,
-      };
+    colHostId: hostId,
+    colIp: ip,
+    colStatus: status.name,
+    colLatencyMs: latencyMs,
+    colMethod: method,
+    colTimestamp: timestamp.millisecondsSinceEpoch,
+  };
 
   factory PingResultModel.fromEntity(PingResult r) => PingResultModel(
-        hostId: r.hostId,
-        ip: r.ip,
-        status: r.status,
-        latencyMs: r.latencyMs,
-        method: r.method,
-        timestamp: r.timestamp,
-      );
+    hostId: r.hostId,
+    ip: r.ip,
+    status: r.status,
+    latencyMs: r.latencyMs,
+    method: r.method,
+    timestamp: r.timestamp,
+  );
 
   static PingStatus _statusFromString(String s) => switch (s) {
-        'alive' => PingStatus.alive,
-        'highLatency' => PingStatus.highLatency,
-        _ => PingStatus.unreachable,
-      };
+    'alive' => PingStatus.alive,
+    'highLatency' => PingStatus.highLatency,
+    _ => PingStatus.unreachable,
+  };
 }

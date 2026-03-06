@@ -51,8 +51,8 @@ class BackgroundService {
         eventAction: ForegroundTaskEventAction.repeat(
           AppConstants.serviceInterval.inMilliseconds,
         ),
-        autoRunOnBoot: false,        // do not restart on device reboot
-        allowWakeLock: false,         // no wake-lock needed; timer handles scheduling
+        autoRunOnBoot: false, // do not restart on device reboot
+        allowWakeLock: false, // no wake-lock needed; timer handles scheduling
         allowWifiLock: false,
       ),
     );

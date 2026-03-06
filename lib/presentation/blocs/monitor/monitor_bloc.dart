@@ -64,7 +64,9 @@ class MonitorBloc extends Bloc<MonitorEvent, MonitorState> {
     Emitter<MonitorState> emit,
   ) async {
     await _removeHost(event.hostId);
-    final updatedHosts = state.hosts.where((h) => h.id != event.hostId).toList();
+    final updatedHosts = state.hosts
+        .where((h) => h.id != event.hostId)
+        .toList();
     final updatedResults = Map<String, PingResult>.from(state.latestResults)
       ..remove(event.hostId);
 

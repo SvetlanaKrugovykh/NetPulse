@@ -33,7 +33,11 @@ class _HostDetailPageState extends State<HostDetailPage> {
   Future<void> _loadHistory() async {
     final useCase = sl<GetPingHistoryUseCase>();
     final history = await useCase(widget.host.id, limit: 100);
-    if (mounted) setState(() { _history = history; _loading = false; });
+    if (mounted)
+      setState(() {
+        _history = history;
+        _loading = false;
+      });
   }
 
   // ── Statistics ────────────────────────────────────────────────────────────
@@ -49,16 +53,18 @@ class _HostDetailPageState extends State<HostDetailPage> {
   List<PingResult> get _reachable =>
       _history.where((r) => r.latencyMs > 0).toList();
 
-  int get _minLatency =>
-      _reachable.isEmpty ? 0 : _reachable.map((r) => r.latencyMs).reduce((a, b) => a < b ? a : b);
+  int get _minLatency => _reachable.isEmpty
+      ? 0
+      : _reachable.map((r) => r.latencyMs).reduce((a, b) => a < b ? a : b);
 
-  int get _maxLatency =>
-      _reachable.isEmpty ? 0 : _reachable.map((r) => r.latencyMs).reduce((a, b) => a > b ? a : b);
+  int get _maxLatency => _reachable.isEmpty
+      ? 0
+      : _reachable.map((r) => r.latencyMs).reduce((a, b) => a > b ? a : b);
 
   double get _avgLatency => _reachable.isEmpty
       ? 0
       : _reachable.map((r) => r.latencyMs).reduce((a, b) => a + b) /
-          _reachable.length;
+            _reachable.length;
 
   // ── Build ─────────────────────────────────────────────────────────────────
 
@@ -69,42 +75,52 @@ class _HostDetailPageState extends State<HostDetailPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _history.isEmpty
-              ? const Center(
-                  child: Text('No ping history yet.',
-                      style: TextStyle(color: Colors.white54)))
-              : RefreshIndicator(
-                  onRefresh: _loadHistory,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _StatsCard(
-                        totalChecks: _totalChecks,
-                        lostCount: _lostCount,
-                        packetLoss: _packetLoss,
-                        minLatency: _minLatency,
-                        avgLatency: _avgLatency,
-                        maxLatency: _maxLatency,
-                      ),
-                      const SizedBox(height: 16),
-                      if (_reachable.isNotEmpty) ...[
-                        const Text('Latency history',
-                            style: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 8),
-                        SizedBox(height: 160, child: _LatencyChart(results: _reachable)),
-                        const SizedBox(height: 16),
-                      ],
-                      const Text('Recent pings',
-                          style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
-                      ..._history.take(50).map((r) => _PingRow(
-                            result: r,
-                            timeFmt: _timeFmt,
-                          )),
-                    ],
+          ? const Center(
+              child: Text(
+                'No ping history yet.',
+                style: TextStyle(color: Colors.white54),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadHistory,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _StatsCard(
+                    totalChecks: _totalChecks,
+                    lostCount: _lostCount,
+                    packetLoss: _packetLoss,
+                    minLatency: _minLatency,
+                    avgLatency: _avgLatency,
+                    maxLatency: _maxLatency,
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  if (_reachable.isNotEmpty) ...[
+                    const Text(
+                      'Latency history',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 160,
+                      child: _LatencyChart(results: _reachable),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const Text(
+                    'Recent pings',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  ..._history
+                      .take(50)
+                      .map((r) => _PingRow(result: r, timeFmt: _timeFmt)),
+                ],
+              ),
+            ),
     );
   }
 }
@@ -126,38 +142,40 @@ class _StatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Statistics',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          Row(
             children: [
-              const Text('Statistics',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _Stat(label: 'Checks', value: '$totalChecks'),
-                  _Stat(
-                    label: 'Packet loss',
-                    value: '${packetLoss.toStringAsFixed(1)}%',
-                    color: packetLoss > 10
-                        ? AppTheme.colorUnreachable
-                        : AppTheme.colorAlive,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  _Stat(label: 'Min', value: '$minLatency ms'),
-                  _Stat(label: 'Avg', value: '${avgLatency.toStringAsFixed(1)} ms'),
-                  _Stat(label: 'Max', value: '$maxLatency ms'),
-                ],
+              _Stat(label: 'Checks', value: '$totalChecks'),
+              _Stat(
+                label: 'Packet loss',
+                value: '${packetLoss.toStringAsFixed(1)}%',
+                color: packetLoss > 10
+                    ? AppTheme.colorUnreachable
+                    : AppTheme.colorAlive,
               ),
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _Stat(label: 'Min', value: '$minLatency ms'),
+              _Stat(label: 'Avg', value: '${avgLatency.toStringAsFixed(1)} ms'),
+              _Stat(label: 'Max', value: '$maxLatency ms'),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Stat extends StatelessWidget {
@@ -167,21 +185,25 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style:
-                    const TextStyle(fontSize: 11, color: Colors.white54)),
-            const SizedBox(height: 2),
-            Text(value,
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: color ?? Colors.white)),
-          ],
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Colors.white54),
         ),
-      );
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: color ?? Colors.white,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _LatencyChart extends StatelessWidget {
@@ -226,26 +248,26 @@ class _PingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Text(timeFmt.format(result.timestamp),
-                style:
-                    const TextStyle(color: Colors.white38, fontSize: 12)),
-            const SizedBox(width: 12),
-            StatusIndicator(status: result.status),
-            const Spacer(),
-            Text(
-              result.latencyMs > 0 ? '${result.latencyMs} ms' : '—',
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              result.method,
-              style:
-                  const TextStyle(fontSize: 11, color: Colors.white38),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Text(
+          timeFmt.format(result.timestamp),
+          style: const TextStyle(color: Colors.white38, fontSize: 12),
         ),
-      );
+        const SizedBox(width: 12),
+        StatusIndicator(status: result.status),
+        const Spacer(),
+        Text(
+          result.latencyMs > 0 ? '${result.latencyMs} ms' : '—',
+          style: const TextStyle(fontSize: 13),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          result.method,
+          style: const TextStyle(fontSize: 11, color: Colors.white38),
+        ),
+      ],
+    ),
+  );
 }
